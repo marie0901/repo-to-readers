@@ -1,0 +1,22 @@
+{
+  "name": "confluence-inbox-sender",
+  "version": "0.1.0",
+  "description": "Publishes Markdown documents from a Git repository into a Confluence inbox space through an approved Atlassian MCP server.",
+  "type": "module",
+  "bin": {
+    "confluence-inbox": "bin/confluence-inbox.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "picomatch": "4.0.7",
+    "yaml": "2.9.1"
+  }
+}

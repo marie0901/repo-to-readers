@@ -1,0 +1,11 @@
+version: 1
+inbox: INBOX
+source: github.com/acme/shop
+preset: kiro
+rules:
+  - files: docs/support/**/*.md
+    audience: support
+    title: "Support: {heading}"
+server:
+  command: uvx
+  args: ["mcp-atlassian@0.24.8"]

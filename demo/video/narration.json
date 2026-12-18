@@ -1,0 +1,14 @@
+[
+  { "id": "problem", "say": "Petal Post delivers flowers. Its team builds with a coding agent, so its product documents are written in Git, next to the code: initiative pages, PRDs and RFCs. But product managers, support and leadership read Confluence. Nothing from Git reaches them. And when an agent writes into Confluence on its own, users report trouble: pages too large to send, updates that fail silently, macros that get lost." },
+  { "id": "app", "say": "Repo to Readers is a Forge app that gives the coding agent its own tools for this. It is the safe way to put a document from Git into Confluence." },
+  { "id": "scheme", "say": "Setup is a conversation. The team adds one open skill file to its agent. The agent asks the app where it may publish. The Confluence admin has mapped two audiences, product and support, each to its own space." },
+  { "id": "propose", "say": "The agent reads the repository and proposes a scheme: which documents go to which readers, under which page, and what stays in Git. Nothing is published until a person approves. The scheme is saved in the repository and reviewed like code." },
+  { "id": "publish", "say": "After a merge, the agent hands the PRD and the RFC of One-step checkout to the app. The app converts the Markdown, cleans it, draws the diagrams and files the pages. Each answer comes back in seconds, with the page address." },
+  { "id": "tree", "say": "In Confluence, the initiative has its page, with its PRD and RFC filed underneath. Readers never need to open Git." },
+  { "id": "diagram", "say": "Mermaid diagrams written in Git arrive as pictures, drawn inside the app, with no outside service." },
+  { "id": "jira", "say": "The PRD names its initiative in Jira. So the page ends with the standard Jira macro: the work of PETAL twenty-seven, with live statuses. The document and the work are in one place." },
+  { "id": "back", "say": "Every page names the file and the commit it comes from. A reader who wants a change comments on the page, or creates a Jira work item, as usual. The change is made in Git, and after the merge the page follows. The page history carries every commit message." },
+  { "id": "guard", "say": "The app is the gatekeeper. The Confluence admin decides who may publish, and which space each audience maps to. A document for an audience the admin has not mapped is rejected, with the reason. Content that is not allowed is removed, and every decision is logged." },
+  { "id": "ci", "say": "Without a person, a CI job sends the changed documents after each merge with the command-line sender, following the same approved scheme." },
+  { "id": "close", "say": "Everything is written in Git. In Confluence, people read it and ask for changes. Repo to Readers. Built on Forge, with its own tools for coding agents." }
+]

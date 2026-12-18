@@ -1,0 +1,43 @@
+# Payments
+
+## What the customer sees
+Petal Post accepts cards only. There is no cash and no bank transfer.
+The charge appears on the card statement when the order is placed.
+After payment the customer gets a confirmation e-mail.
+Many orders are gifts. The person who pays is not always the person who receives.
+
+## Common questions
+### I was charged twice
+Usually this is not a second charge. It is a held authorisation, which is money the bank holds for a short time.
+It drops by itself in 3 to 5 working days.
+Open the Order page and look for one paid order. If there is only one, explain the hold to the customer.
+If there are two paid orders, escalate to the Payments on-call.
+
+### Can I pay by bank transfer or cash?
+No. Tell the customer we take cards only. They can use any card their bank issued.
+
+### My payment did not go through
+Ask the customer to try again, or to try another card.
+In the Order page, check if the order is still Created. If so, no money was taken for it.
+Never ask the customer for a full card number, in chat or on the phone.
+
+### I want my money back
+Refunds are described in the guide "Refunds". Follow it.
+Customers ask for the refund in the shop. If they cannot, send the order number and the reason to the Payments on-call.
+Tell the customer the money returns to the card in 5 working days.
+
+## What to check in the order page
+1. Find the order by the customer's e-mail or phone number.
+2. Read the payment line: paid or not paid, and the last four digits of the card.
+3. Check how many paid orders there are for this customer today.
+4. For a gift, remember that the payer and the recipient are two people.
+
+## When to escalate
+- Two real paid orders for one purchase: the Payments on-call.
+- A refund must be made: the Payments on-call.
+- Money was taken but the order is still Created: the Payments on-call.
+- Write in the internal channel. Give the order number, the amount and the last four digits.
+
+## Recent changes
+- 2026-02-17: Refunds paragraph now points to the guide "Refunds".
+- 2025-09-23: Guide created.

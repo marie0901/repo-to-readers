@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo to Readers privacy policy</title>
+<meta name="claude:search" content="Privacy policy of Repo to Readers, a Confluence app built on Atlassian Forge. It lists what the app stores, where it is kept, how long, and how to remove it. A plain one-column policy page, black on white.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e7f2);--muted:light-dark(#5b5f6b,#a3a6b8);--accent:light-dark(#1d2bd8,#8f99ff);--line:light-dark(#d9dbe2,#2a2d40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:700px;margin:0 auto;padding:48px 20px 64px}
+h1{font:500 clamp(32px,6vw,46px)/1.08 Spectral,Georgia,serif;margin:0 0 12px}
+h2{font:500 23px/1.25 Spectral,Georgia,serif;margin:36px 0 8px}
+p,li{max-width:68ch}
+.lead{font-size:18px;border-left:3px solid var(--accent);padding-left:14px;margin:24px 0}
+.meta{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+th{font-weight:600}
+code{font-size:14px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<h1>Repo to Readers privacy policy</h1>
+<p class="meta">Effective 18 December 2026</p>
+
+<p class="lead">Repo to Readers runs entirely on Atlassian Forge. Everything it keeps stays in the app's Forge storage inside Atlassian's cloud. It sends nothing to the developer or to any other service, and it has no servers of its own.</p>
+
+<h2>What the app is</h2>
+<p>Repo to Readers is a Confluence app. It turns Markdown documents from Git repositories (PRDs, RFCs, support guides) into Confluence pages on the site where it is installed. Documents reach it in two ways: from a coding agent through the app's own tools on the Atlassian MCP server, or as pages written to an inbox space that a site admin chooses.</p>
+
+<h2>What it stores</h2>
+<table class="stack">
+<thead><tr><th>Data</th><th>Why</th><th>How long</th></tr></thead>
+<tbody>
+<tr><td>Settings: inbox space, the space and parent page of each audience, options, and the Atlassian account IDs of allowed authors (and of the admin who created the example pages, if they did)</td><td>The site admin decides who may publish and where</td><td>Until the admin changes them or the app is uninstalled</td></tr>
+<tr><td>An index of published documents: repository, file path, commit, Confluence page ID</td><td>To update the same page when the document changes</td><td>Until the app is uninstalled</td></tr>
+<tr><td>A log of the last 200 decisions: page IDs, file path, audience, outcome, reason, and the account ID of the author</td><td>So the admin can see what was filed or rejected, and why</td><td>The oldest entries are deleted as new ones arrive</td></tr>
+<tr><td>A document handed over by an agent, while it is being filed, and the answer to that call</td><td>The tool call returns before the page is drawn</td><td>Deleted automatically after 60 minutes</td></tr>
+</tbody>
+</table>
+<p>The app identifies people only by their Atlassian account ID. It does not store names, email addresses or other profile data, and it never sees passwords, tokens or credentials. Document text becomes Confluence pages, which Confluence stores and protects under the site's own permissions.</p>
+
+<h2>Where it is kept and who can see it</h2>
+<p>All of it is in the app's Forge storage, hosted by Atlassian for this one installation. The settings and the log are shown only to Confluence administrators, on the app's settings page. The app's runtime logs, which the developer can read, record what happened (for example "filed" or "rejected") without account IDs, page titles or document text.</p>
+<p>The app has no outbound network access. Mermaid diagrams are drawn inside the app.</p>
+
+<h2>Removing data</h2>
+<ul>
+<li>A Confluence admin removes an author from the allowed list on the app's settings page at any time.</li>
+<li>Uninstalling the app removes its Forge storage, under Atlassian's rules for Forge apps.</li>
+<li>Pages the app created are ordinary Confluence pages: they stay until someone deletes them.</li>
+</ul>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the new version will be published at this address with a new date. Questions go to the customer support contact shown on the app's installation page.</p>
+</main>
+</body>
+</html>

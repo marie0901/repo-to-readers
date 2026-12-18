@@ -1,0 +1,52 @@
+# Example GitHub Actions workflow: publish to the Confluence inbox after a merge to the default branch.
+# Copy to .github/workflows/ in the documents repository and adjust the marked lines.
+name: Publish to Confluence inbox
+
+on:
+  push:
+    branches: [main] # the default branch
+
+# One publish at a time per repository: two parallel runs could both create the same new page.
+concurrency:
+  group: confluence-inbox
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: each page carries the last commit that touched its file. With a shallow
+          # clone every file would look touched by the latest commit and every page would be rewritten.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The MCP server is started by the tool itself through `uvx` (see `server:` in .confluence-inbox.yml).
+      - uses: astral-sh/setup-uv@v6
+
+      # PLACEHOLDER: how the tool gets into the job depends on where you keep it. Here it is assumed
+      # to be vendored in the repository at tools/confluence-inbox (the sender/ folder of this prototype).
+      - name: Install confluence-inbox
+        run: npm ci --prefix tools/confluence-inbox
+
+      - name: Publish
+        run: node tools/confluence-inbox/bin/confluence-inbox.js publish
+        env:
+          # THIS IS WHERE A TOKEN LIVES. The values come from repository secrets (placeholders below)
+          # and are handed only to the mcp-atlassian process the tool starts; nothing is written to disk.
+          # Give the account behind this token write permission on the inbox space ONLY. Then a leaked
+          # token, a bad rule or a bug can at worst write junk into the inbox: the audience spaces are
+          # written solely by the Forge app, which checks the author and the header of every inbox page.
+          CONFLUENCE_URL: ${{ secrets.CONFLUENCE_URL }}             # e.g. https://your-site.atlassian.net/wiki
+          CONFLUENCE_USERNAME: ${{ secrets.CONFLUENCE_USERNAME }}   # the inbox-only service account
+          CONFLUENCE_API_TOKEN: ${{ secrets.CONFLUENCE_API_TOKEN }}
+          # mcp-atlassian's own allow-list; the tool also sets it to the inbox key when it is unset.
+          CONFLUENCE_SPACES_FILTER: INBOX                            # your inbox space key

@@ -1,0 +1,6 @@
+version: 1
+inbox: INBOX
+source: gitlab.example.com/fin/billing
+preset: openspec
+server:
+  url: http://localhost:9000/mcp

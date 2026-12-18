@@ -1,0 +1,9 @@
+# Local copy of petalpost/product-docs/.confluence-inbox.yml for this machine: same rules,
+# and the MCP server is started with uvx (downloaded once into the uv cache). No credentials here.
+version: 1
+inbox: BRIDGEINBOX
+source: git.petalpost.example/petalpost/product-docs
+preset: docs-repo
+server:
+  command: uvx
+  args: ["mcp-atlassian@0.24.8"]

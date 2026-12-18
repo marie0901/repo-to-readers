@@ -1,0 +1,13 @@
+node_modules/
+forge-app/out/
+.tools/
+*.env
+.DS_Store
+
+# Sample repositories of the demo are Git repositories of their own (their history is the demo).
+# product-docs is rebuilt by demo/build-petalpost.py from demo/petalpost/_staging.
+demo/shop/
+demo/petalpost/*/
+!demo/petalpost/_staging/
+.install-link.txt
+demo/video/audio/

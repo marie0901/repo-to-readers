@@ -1,0 +1,185 @@
+# Shippable manifest: no web trigger, no external egress (Runs on Atlassian).
+# scripts/manifest.js dev adds a development-only web trigger between the DEV markers; ship removes it.
+modules:
+  trigger:
+    - key: inbox-page-events
+      function: onpage-fn
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+  consumer:
+    - key: inbox-jobs-consumer
+      queue: inbox-jobs
+      function: job-fn
+  confluence:globalSettings:
+    - key: bridge-admin
+      title: Repo to Readers
+      render: native
+      resource: admin-ui
+      resolver:
+        function: admin-fn
+      displayConditions:
+        isAdmin: true
+  confluence:contentBylineItem:
+    - key: bridge-byline
+      title: From Git
+      render: native
+      resource: byline-ui
+      resolver:
+        function: byline-fn
+  # The app's own tools for coding agents, offered through the Atlassian MCP server.
+  rovo:mcp:
+    - key: repo-to-readers-mcp
+      name: Repo to Readers
+      tools:
+        - publish-document
+        - get-publishing-scheme
+        - get-publication-status
+  action:
+    - key: publish-document
+      name: Publish a document
+      function: tool-publish-fn
+      actionVerb: CREATE
+      description: >-
+        Publish one Markdown document of a Git repository as a Confluence page. The app
+        cleans it, draws Mermaid diagrams, stamps the source file and commit, and files
+        it for its audience. Same source and path again updates the page.
+      inputs:
+        source:
+          title: Repository
+          type: string
+          required: true
+          description: Identity of the repository, host and path without a scheme, for example github.com/acme/shop.
+        path:
+          title: File path
+          type: string
+          required: true
+          description: Path of the Markdown file inside the repository, for example docs/checkout/prd.md.
+        commit:
+          title: Commit
+          type: string
+          required: true
+          description: Hash (short or full) of the commit the file was taken from.
+        audience:
+          title: Audience
+          type: string
+          required: true
+          description: Audience label the Confluence admin has mapped to a place, for example product. Call get-publishing-scheme to see the labels of this site.
+        markdown:
+          title: Markdown
+          type: string
+          required: true
+          description: The whole document as Markdown text, unchanged, front matter included.
+        title:
+          title: Page title
+          type: string
+          required: false
+          description: Title of the page. Default is the first heading of the document.
+        parent:
+          title: Parent document
+          type: string
+          required: false
+          description: Path of another document of the same repository. The page is filed under that document's page, which must be published first.
+        jira:
+          title: Jira key
+          type: string
+          required: false
+          description: Key of the Jira epic or initiative the document belongs to, for example ABC-12. Default is the "jira" line of the front matter. Its work items are shown on the page.
+        changed:
+          title: Commit date
+          type: string
+          required: false
+          description: Date of the commit, YYYY-MM-DD. Shown to readers.
+        change:
+          title: Commit subject
+          type: string
+          required: false
+          description: Subject line of the commit. Shown to readers and in the page history.
+    - key: get-publishing-scheme
+      name: Get the publishing scheme
+      function: tool-scheme-fn
+      actionVerb: GET
+      description: >-
+        Show where documents go on this Confluence site: the audience labels the admin
+        has set up, the space and parent page behind each, whether the caller may publish,
+        and the rules of publish-document. Call it before proposing what goes where.
+      inputs:
+        repository:
+          title: Repository
+          type: string
+          required: false
+          description: Optional. Identity of the repository the scheme is wanted for; the answer is the same for every repository.
+    - key: get-publication-status
+      name: Get publication status
+      function: tool-status-fn
+      actionVerb: GET
+      description: >-
+        Show what is published from a repository: the Confluence page of each document
+        with its address and commit, and the reason for each document that was rejected
+        or failed. Give a path to ask about one document.
+      inputs:
+        source:
+          title: Repository
+          type: string
+          required: true
+          description: Identity of the repository, host and path without a scheme, as given to publish-document.
+        path:
+          title: File path
+          type: string
+          required: false
+          description: Path of one document. Leave out to list every document of the repository.
+  function:
+    - key: onpage-fn
+      handler: index.onPageEvent
+    - key: job-fn
+      handler: index.onJob
+      timeoutSeconds: 900
+    - key: admin-fn
+      handler: index.adminResolver
+    - key: byline-fn
+      handler: index.bylineResolver
+    - key: tool-publish-fn
+      handler: index.toolPublish
+    - key: tool-scheme-fn
+      handler: index.toolScheme
+    - key: tool-status-fn
+      handler: index.toolStatus
+    # DEV-BEGIN
+    # DEV-END
+resources:
+  - key: admin-ui
+    path: src/frontend/admin.jsx
+  - key: byline-ui
+    path: src/frontend/byline.jsx
+app:
+  id: ari:cloud:ecosystem::app/e4624768-f5ff-4ecf-85e7-8c481188e82f
+  # Required with rovo:mcp (from 5 Jan 2027): how agents and people find the app's tools.
+  rovo:
+    tag: repodocs
+    description: Publish Markdown documents of a Git repository as checked Confluence pages
+    keywords:
+      - markdown
+      - git
+      - publish
+      - docs
+  runtime:
+    name: nodejs24.x
+  package:
+    bundler: manual@2026
+    path: out
+permissions:
+  scopes:
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:space:confluence
+    - write:space:confluence
+    - read:attachment:confluence
+    - write:attachment:confluence
+    - delete:attachment:confluence
+    - read:confluence-content.summary
+    - read:confluence-content.all
+    - write:confluence-content
+    - write:confluence-file
+    - read:confluence-user
+    - storage:app

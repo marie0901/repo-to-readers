@@ -1,0 +1,18 @@
+{
+  "name": "repo-to-readers-forge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Repo to Readers: documents written in Git, read in Confluence (Forge app).",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js",
+    "ship-manifest": "node scripts/manifest.js ship",
+    "dev-manifest": "node scripts/manifest.js dev"
+  },
+  "dependencies": {
+    "@forge/bridge": "latest",
+    "@forge/react": "latest",
+    "react": "^18.3.1"
+  }
+}
