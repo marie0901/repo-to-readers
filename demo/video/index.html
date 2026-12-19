@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Repo to Readers video frames</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* One 1920x1080 frame per scene part: index.html#<scene>-<part>. make-video.sh screenshots each. */
+:root{--ink:#0e1b24;--paper:#ffffff;--deep:#0b3d4a;--teal:#14a3a3;--accent:#ffd166;--muted:#5d6b75;--line:#d7dee3;--ok:#1b8a4b;--no:#c0392b;--term:#0f1a21}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--deep);font-family:"Schibsted Grotesk",system-ui,sans-serif;color:var(--paper)}
+.f{position:absolute;inset:0;display:none;padding:70px 90px}
+.f.on{display:block}
+h1{font-weight:800;font-size:84px;line-height:1.04;letter-spacing:-.5px}
+h2{font-weight:700;font-size:52px;line-height:1.08}
+.cap{position:absolute;left:90px;right:90px;bottom:48px;font-size:34px;font-weight:500;color:#e6f3f3}
+.cap b{color:var(--accent);font-weight:700}
+.shot{position:absolute;left:90px;right:90px;top:60px;bottom:150px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.mono{font-family:"JetBrains Mono",monospace}
+.two{display:grid;grid-template-columns:1fr 160px 1fr;gap:0;align-items:center;margin-top:70px}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:34px 38px;font-size:28px;line-height:1.45}
+.card h3{font-size:30px;margin-bottom:14px}
+.gap{text-align:center;font-size:90px;color:var(--accent);font-weight:800}
+.note{margin-top:46px;font-size:36px;color:#cfe3e6;max-width:1500px}
+.tools{display:flex;gap:26px;margin-top:60px}
+.tool{background:var(--paper);color:var(--ink);border-radius:14px;padding:28px 32px;font-size:26px;flex:1}
+.tool .mono{font-size:28px;font-weight:600;color:var(--deep);display:block;margin-bottom:10px}
+.agent{position:absolute;left:90px;right:90px;top:60px;bottom:150px;background:var(--term);border-radius:16px;padding:44px 54px;font-size:32px;line-height:1.5;color:#dbe6ec;overflow:hidden}
+.agent .bar{font-size:24px;color:#8ea0ae;margin-bottom:22px;font-family:"JetBrains Mono",monospace}
+.msg{margin:0 0 18px}
+.you{color:#fff;font-weight:600}
+.you::before{content:"Person  ";color:var(--accent);font-family:"JetBrains Mono",monospace;font-weight:400}
+.ai::before{content:"Agent  ";color:#6fd0e0;font-family:"JetBrains Mono",monospace}
+.call{font-family:"JetBrains Mono",monospace;font-size:26px;color:#6fd0e0;margin:0 0 6px}
+.res{font-family:"JetBrains Mono",monospace;font-size:26px;background:#16252f;border-left:4px solid #2c4757;padding:12px 18px;margin:0 0 20px;white-space:pre-wrap;color:#c9d6de}
+.res .ok{color:#6fd69b}.res .no{color:#ff8a80}
+table.s{border-collapse:collapse;font-size:27px;margin:6px 0 18px;width:100%}
+table.s td,table.s th{border-bottom:1px solid #2c4757;padding:8px 14px 8px 0;text-align:left;font-family:"JetBrains Mono",monospace;font-weight:400}
+table.s th{color:#8ea0ae}
+.center{display:flex;flex-direction:column;justify-content:center;height:100%}
+</style>
+</head>
+<body>
+
+<section class="f" id="problem-1"><div class="center">
+  <h1>Written in Git.<br>Read in Confluence?</h1>
+  <div class="two">
+    <div class="card"><h3>Git: product-docs</h3><div class="mono" style="font-size:24px">initiatives/one-step-checkout/<br>&nbsp;&nbsp;README.md<br>&nbsp;&nbsp;prd-0006-one-step-checkout.md<br>&nbsp;&nbsp;rfc-0008-…-saved-cards.md</div></div>
+    <div class="gap">&times;</div>
+    <div class="card"><h3>Confluence readers</h3>Product managers<br>Customer support<br>Leadership</div>
+  </div>
+  <p class="note">When agents write into Confluence on their own, users report pages too large to send, updates that fail silently, and lost macros.</p>
+</div></section>
+
+<section class="f" id="app-1"><div class="center">
+  <h1>Repo to Readers</h1>
+  <p class="note" style="margin-top:20px;font-size:38px;color:#fff">A Forge app that gives coding agents their own tools to put a document from Git into Confluence.</p>
+  <div class="tools">
+    <div class="tool"><span class="mono">get-publishing-scheme</span>Where this person may publish: audiences, spaces, parent pages</div>
+    <div class="tool"><span class="mono">publish-document</span>Markdown in: cleaned, diagrams drawn, source stamped, page filed</div>
+    <div class="tool"><span class="mono">get-publication-status</span>Pages of a repository and the reason for any rejection</div>
+  </div>
+</div></section>
+
+<section class="f" id="scheme-1">
+  <div class="agent"><div class="bar">coding agent · repository petalpost/product-docs · skill: repo-to-readers</div>
+    <p class="msg you">Set up publishing of this repository to Confluence.</p>
+    <p class="call">→ get-publishing-scheme</p>
+    <div class="res">{ "youMayPublish": <span class="ok">true</span>,
+  "audiences": [
+    { "audience": "product", "space": "Product docs (example) (BRIDGEPRODUCT)" },
+    { "audience": "support", "space": "Support docs (example) (BRIDGESUPPORT)" } ] }</div>
+    <p class="msg ai">You may publish. The Confluence admin has set up two audiences: product and support.</p>
+  </div>
+  <p class="cap">Setup is a conversation: the agent asks the app <b>where it may publish</b>.</p>
+</section>
+
+<section class="f" id="propose-1">
+  <div class="agent"><div class="bar">coding agent · repository petalpost/product-docs · skill: repo-to-readers</div>
+    <p class="msg ai">I propose this scheme. Nothing is published until you approve it.</p>
+    <table class="s"><tr><th>Files</th><th>Audience</th><th>Under</th><th>Jira</th></tr>
+      <tr><td>initiatives/*/README.md</td><td>product</td><td>top level</td><td>from front matter</td></tr>
+      <tr><td>initiatives/*/prd-*.md, rfc-*.md</td><td>product</td><td>its initiative page</td><td>from front matter</td></tr>
+      <tr><td>support/*.md</td><td>support</td><td>top level</td><td>none</td></tr>
+      <tr><td>README.md (repository guide)</td><td colspan="3">stays in Git</td></tr></table>
+    <p class="msg you">Approved.</p>
+    <p class="msg ai">Saved as .confluence-inbox.yml for review with the next pull request.</p>
+  </div>
+  <p class="cap">A person approves. The scheme is <b>saved in the repository</b> and reviewed like code.</p>
+</section>
+
+<section class="f" id="publish-1">
+  <div class="agent"><div class="bar">after merge · commit 8b46891 “PRD 0006: up to five saved cards per account”</div>
+    <p class="call">→ publish-document  initiatives/one-step-checkout/prd-0006-one-step-checkout.md  audience=product</p>
+    <div class="res">{ "outcome": <span class="ok">"filed"</span>, "title": "PRD 0006: One-step checkout with saved cards",
+  "reason": "updated audience page 3113496; allowed author (agent tool); Jira work of PETAL-27 shown",
+  "url": "…/wiki/pages/viewpage.action?pageId=3113496" }</div>
+    <p class="call">→ publish-document  initiatives/one-step-checkout/rfc-0008-one-step-checkout-saved-cards.md  audience=product</p>
+    <div class="res">{ "outcome": <span class="ok">"unchanged"</span>, "title": "RFC 0008: One-step checkout with saved cards",
+  "reason": "content and header are the same as on audience page 2916630",
+  "url": "…/wiki/pages/viewpage.action?pageId=2916630" }</div>
+  </div>
+  <p class="cap">The app converts, cleans, draws and files. <b>Answers in seconds</b>, with the page address.</p>
+</section>
+
+<section class="f" id="tree-1"><div class="shot"><img src="shots/tree.png" alt=""></div>
+  <p class="cap">The initiative has its page; <b>its PRD and RFC are filed underneath</b>.</p></section>
+
+<section class="f" id="diagram-1"><div class="shot"><img src="shots/diagram.png" alt=""></div>
+  <p class="cap">Mermaid from Git arrives as a picture, <b>drawn inside the app</b>.</p></section>
+
+<section class="f" id="jira-1"><div class="shot"><img src="shots/jira.png" alt=""></div>
+  <p class="cap"><span class="mono">jira: PETAL-27</span> in the PRD: <b>the work of the initiative</b>, with live statuses.</p></section>
+
+<section class="f" id="back-1"><div class="shot"><img src="shots/prd-top.png" alt=""></div>
+  <p class="cap">Every page names <b>the file and the commit</b> it comes from.</p></section>
+<section class="f" id="back-2"><div class="shot"><img src="shots/history.png" alt=""></div>
+  <p class="cap">Change it in Git; after the merge the page follows. <b>History carries every commit.</b></p></section>
+
+<section class="f" id="guard-1"><div class="shot"><img src="shots/settings.png" alt=""></div>
+  <p class="cap">The Confluence admin decides <b>who may publish</b> and where each audience reads.</p></section>
+<section class="f" id="guard-2">
+  <div class="agent"><div class="bar">coding agent</div>
+    <p class="call">→ publish-document  finance/refund-costs.md  audience=finance</p>
+    <div class="res">{ "accepted": false, "outcome": <span class="no">"rejected"</span>,
+  "reason": "audience \"finance\" is not mapped to a place",
+  "audiences": ["product", "support"] }</div>
+    <p class="msg ai">The app refused: the Confluence admin has not mapped "finance". I stop here.</p>
+  </div>
+  <p class="cap">An audience the admin has not mapped is <b>rejected, with the reason</b>.</p></section>
+<section class="f" id="guard-3"><div class="shot"><img src="shots/log.png" alt=""></div>
+  <p class="cap">Every decision is <b>logged</b>.</p></section>
+
+<section class="f" id="ci-1">
+  <div class="agent"><div class="bar">CI job (example in sender/examples) · after merge to main · no person</div>
+    <div class="res">on: push to main
+steps:
+  - check out the repository with full history
+  - confluence-inbox publish      # reads .confluence-inbox.yml, sends only changed documents</div>
+    <p class="msg ai" style="color:#8ea0ae">The same approved scheme file drives both paths. The app checks every document the same way.</p>
+  </div>
+  <p class="cap">Without a person: the <b>command-line sender</b> in CI, same approved scheme.</p></section>
+
+<section class="f" id="close-1"><div class="center">
+  <h1>Everything is written in Git.<br>In Confluence, people read it<br>and ask for changes.</h1>
+  <p class="note" style="font-size:40px;color:#fff;margin-top:50px">Repo to Readers · built on Forge · its own tools for coding agents</p>
+</div></section>
+
+<script>
+{
+  const show = () => {
+    const id = location.hash.slice(1) || 'problem-1';
+    document.querySelectorAll('.f').forEach(s => s.classList.toggle('on', s.id === id));
+  };
+  addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>

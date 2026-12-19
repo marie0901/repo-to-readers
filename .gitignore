@@ -11,3 +11,5 @@ demo/petalpost/*/
 !demo/petalpost/_staging/
 .install-link.txt
 demo/video/audio/
+demo/video/frames/
+demo/video/*.mp4
