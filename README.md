@@ -66,7 +66,7 @@ For publishing from CI after every merge, [`sender/`](sender/) is a command-line
 | [`forge-app/`](forge-app/) | The Forge app: event trigger and queue consumer, `rovo:mcp` tools, admin page, byline, content cleaning. `npm test` runs its tests |
 | [`skill/`](skill/) | The open skill file for coding agents |
 | [`sender/`](sender/) | The command-line sender for CI |
-| [`demo/`](demo/) | The sample product Petal Post (invented), the video frames and narration |
+| [`demo/`](demo/) | The sample product Petal Post (invented), and the explainer video source: `demo/video/anim.html` (2D animation), `capture.mjs` (records it), `make-voice.py` (narration) |
 | [`CONTRACT.md`](CONTRACT.md) | The agreement between the sender, the tools and the app |
 | [`docs/privacy/`](docs/privacy/) | The privacy policy |
 

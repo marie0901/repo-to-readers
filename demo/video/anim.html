@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Repo to Readers animation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap">
+<style>
+/* 2D explainer. Everything on screen is a pure function of time: window.render(t).
+   capture.mjs sets the time frame by frame and screenshots; opening the file plays it live. */
+:root{--sky:#0d4a5a;--sky2:#0a3946;--land:#f4efe6;--land2:#e3dccf;--ink:#10232b;--teal:#19a7a0;--coral:#ff6b5b;--sun:#ffc94a;--white:#fff;--muted:#7d8d94;--ok:#2fbf71;--no:#e5484d}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);font-family:"Schibsted Grotesk",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;inset:0}
+.a{position:absolute;left:0;top:0;will-change:transform,opacity;transform-origin:center}
+.island{width:640px;height:520px;background:var(--land);border-radius:40px 40px 18px 18px;box-shadow:0 30px 0 var(--land2)}
+.isl-title{position:absolute;top:26px;left:34px;font-weight:800;font-size:40px}
+.doc{width:120px;height:150px;background:#fff;border-radius:10px;box-shadow:0 6px 0 rgba(0,0,0,.12);padding:16px 14px;font-weight:800;font-size:22px}
+.doc i{display:block;height:8px;border-radius:4px;background:#d5dde0;margin:10px 0}
+.doc i.s{width:60%}
+.page{width:200px;height:250px;background:#fff;border-radius:12px;box-shadow:0 8px 0 rgba(0,0,0,.12);padding:20px;font-weight:700;font-size:22px;overflow:hidden}
+.page i{display:block;height:10px;border-radius:5px;background:#dfe6e8;margin:12px 0}
+.person{width:92px;text-align:center;font-weight:700;font-size:20px;color:var(--ink)}
+.head{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;border:4px solid var(--ink)}
+.body{width:84px;height:46px;border-radius:40px 40px 10px 10px;margin:-6px auto 6px;border:4px solid var(--ink)}
+.bubble{background:#fff;border-radius:22px;padding:18px 26px;font-weight:700;font-size:32px;box-shadow:0 8px 0 rgba(0,0,0,.15);white-space:nowrap}
+.bubble:after{content:"";position:absolute;left:40px;bottom:-18px;border:12px solid transparent;border-top:14px solid #fff}
+.chip{background:var(--no);color:#fff;border-radius:999px;padding:10px 22px;font-weight:700;font-size:26px;white-space:nowrap}
+.label{font-weight:800;font-size:34px;color:#fff;white-space:nowrap}
+.big{font-weight:800;font-size:88px;line-height:1.05;color:#fff;text-align:center;width:1920px}
+.gate{width:300px;height:380px}
+.station{width:250px;background:#fff;border-radius:16px;padding:14px 18px;font-weight:700;font-size:26px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.dot{width:26px;height:26px;border-radius:50%;background:#cfd8db;flex:none}
+.shelf{width:250px;height:64px;border-radius:14px;background:var(--teal);color:#fff;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center}
+.shot{width:1500px;height:830px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.shot img{width:1500px;display:block;transform-origin:0 0}
+.hl{position:absolute;border:6px solid var(--sun);border-radius:14px;box-shadow:0 0 0 2000px rgba(10,30,38,.35)}
+.cap{left:0;top:972px;width:1920px;text-align:center;font-weight:700;font-size:40px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- world -->
+  <div class="a" id="chasm" style="width:420px;height:560px;left:750px;top:470px;background:var(--sky2);border-radius:20px"></div>
+  <div class="a island" id="gitIsl" style="left:110px;top:400px"><div class="isl-title">Git</div></div>
+  <div class="a island" id="cfIsl" style="left:1170px;top:400px"><div class="isl-title">Confluence</div></div>
+  <div class="a" id="bridge" style="left:740px;top:600px;width:440px;height:40px;background:var(--land2);border-radius:10px;transform-origin:left center"></div>
+
+  <!-- Git side -->
+  <div class="a" id="folder" style="left:170px;top:500px;width:300px;height:220px">
+    <svg width="300" height="220" viewBox="0 0 300 220"><path d="M10 40 h90 l20 -24 h170 v190 h-280z" fill="#ffd27a" stroke="#10232b" stroke-width="5" stroke-linejoin="round"/><text x="30" y="110" font-family="Schibsted Grotesk" font-weight="800" font-size="28" fill="#10232b">initiatives/</text><text x="30" y="150" font-family="Schibsted Grotesk" font-weight="800" font-size="28" fill="#10232b">support/</text></svg>
+  </div>
+  <div class="a doc" id="prd" style="left:500px;top:470px">PRD<i></i><i></i><i class="s"></i><i></i></div>
+  <div class="a doc" id="rfc" style="left:560px;top:520px">RFC<i></i><i class="s"></i><i></i><i></i></div>
+  <div class="a" id="agent" style="left:330px;top:720px;width:150px">
+    <svg width="150" height="170" viewBox="0 0 150 170"><line x1="75" y1="8" x2="75" y2="34" stroke="#10232b" stroke-width="6"/><circle cx="75" cy="10" r="9" fill="#ff6b5b" stroke="#10232b" stroke-width="5"/><rect x="18" y="34" width="114" height="86" rx="26" fill="#19a7a0" stroke="#10232b" stroke-width="6"/><circle cx="55" cy="76" r="11" fill="#fff"/><circle cx="95" cy="76" r="11" fill="#fff"/><circle cx="55" cy="76" r="5" fill="#10232b"/><circle cx="95" cy="76" r="5" fill="#10232b"/><rect x="38" y="124" width="74" height="40" rx="12" fill="#19a7a0" stroke="#10232b" stroke-width="6"/></svg>
+    <div class="label" style="color:var(--ink);font-size:26px;text-align:center">coding agent</div>
+  </div>
+  <div class="a" id="plan" style="left:520px;top:720px;width:140px;height:96px;background:#fff;border:5px solid var(--teal);border-radius:12px;font-weight:800;font-size:22px;padding:12px">scheme<br><span style="color:var(--teal)">approved</span></div>
+  <div class="a" id="merge" style="left:200px;top:420px;width:220px;height:60px;background:var(--sun);border-radius:999px;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center">merged ✓</div>
+  <div class="a" id="commit" style="left:480px;top:690px;width:200px;height:56px;background:#fff;border-radius:999px;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;border:4px solid var(--teal)">new commit</div>
+
+  <!-- Confluence side -->
+  <div class="a page" id="cfPage" style="left:1240px;top:500px">Product docs<i></i><i></i><i style="width:60%"></i><i></i><i></i></div>
+  <div class="a person" id="pm" style="left:1500px;top:480px"><div class="head" style="background:#ffd27a"></div><div class="body" style="background:#ffd27a"></div>product</div>
+  <div class="a person" id="sup" style="left:1620px;top:560px"><div class="head" style="background:#9fe0c8"></div><div class="body" style="background:#9fe0c8"></div>support</div>
+  <div class="a person" id="lead" style="left:1500px;top:680px"><div class="head" style="background:#c9b8ff"></div><div class="body" style="background:#c9b8ff"></div>leadership</div>
+  <div class="a label" id="q1" style="left:1560px;top:420px;font-size:60px;color:var(--sun)">?</div>
+  <div class="a" id="shelfP" style="left:1240px;top:520px"><div class="shelf">product</div></div>
+  <div class="a" id="shelfS" style="left:1240px;top:640px"><div class="shelf" style="background:#5b7cfa">support</div></div>
+  <div class="a page" id="initPage" style="left:1230px;top:470px;width:230px;height:120px;font-size:24px">One-step checkout<i></i></div>
+  <div class="a page" id="childPrd" style="left:1300px;top:620px;width:220px;height:110px;font-size:22px">PRD 0006<i></i><span id="ver" style="display:block;font-size:20px;color:var(--teal)">v4</span></div>
+  <div class="a page" id="childRfc" style="left:1300px;top:750px;width:220px;height:80px;font-size:22px">RFC 0008</div>
+  <div class="a" id="treeLine" style="left:1265px;top:590px;width:6px;height:215px;background:var(--ink);border-radius:3px"></div>
+  <div class="a" id="filed" style="left:1540px;top:640px;background:var(--ok);color:#fff;border-radius:999px;padding:12px 24px;font-weight:800;font-size:28px">filed · 4 s</div>
+  <div class="a person" id="reader" style="left:1560px;top:470px"><div class="head" style="background:#ffd27a"></div><div class="body" style="background:#ffd27a"></div>reader</div>
+  <div class="a bubble" id="comment" style="left:1500px;top:330px;font-size:28px">“Expired cards?”</div>
+
+  <!-- breakage -->
+  <div class="a doc" id="thrown" style="left:560px;top:470px;width:110px;height:140px">PRD<i></i><i></i><i></i></div>
+  <div class="a doc" id="shardA" style="left:1250px;top:520px;width:70px;height:120px;clip-path:polygon(0 0,100% 0,60% 100%,0 100%)"><i></i><i></i></div>
+  <div class="a doc" id="shardB" style="left:1310px;top:520px;width:70px;height:120px;clip-path:polygon(40% 0,100% 0,100% 100%,0 100%)"><i></i><i></i></div>
+  <div class="a chip" id="chip1" style="left:1180px;top:820px">page too large</div>
+  <div class="a chip" id="chip2" style="left:1430px;top:860px">update lost</div>
+  <div class="a chip" id="chip3" style="left:1300px;top:930px">macros gone</div>
+
+  <!-- the gate -->
+  <div class="a gate" id="gate" style="left:810px;top:250px">
+    <svg width="300" height="380" viewBox="0 0 300 380"><rect x="20" y="70" width="260" height="300" rx="20" fill="#fff" stroke="#10232b" stroke-width="7"/><path d="M90 370 v-130 a60 60 0 0 1 120 0 v130" fill="#0a3946" stroke="#10232b" stroke-width="7"/><rect x="0" y="40" width="300" height="56" rx="14" fill="#19a7a0" stroke="#10232b" stroke-width="7"/><circle id="lamp" cx="150" cy="150" r="22" fill="#cfd8db" stroke="#10232b" stroke-width="6"/></svg>
+  </div>
+  <div class="a label" id="gateName" style="left:760px;top:192px;width:400px;text-align:center;font-size:40px">Repo to Readers</div>
+  <div class="a label" id="forge" style="left:760px;top:150px;width:400px;text-align:center;font-size:24px;color:#bfe6e3">a Forge app · its own MCP tools</div>
+  <div class="a" id="st1" style="left:1190px;top:110px"><div class="station"><span class="dot" id="d1"></span>author checked</div></div>
+  <div class="a" id="st2" style="left:1190px;top:180px"><div class="station"><span class="dot" id="d2"></span>unsafe removed</div></div>
+  <div class="a" id="st3" style="left:1190px;top:250px"><div class="station"><span class="dot" id="d3"></span>diagram drawn</div></div>
+  <div class="a" id="st4" style="left:1190px;top:320px"><div class="station"><span class="dot" id="d4"></span>source stamped</div></div>
+  <div class="a bubble" id="ask" style="left:360px;top:560px">Where may I publish?</div>
+  <div class="a" id="arrow1" style="left:470px;top:590px;width:780px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 32px);transform-origin:left center"></div>
+  <div class="a" id="arrow2" style="left:470px;top:650px;width:780px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 32px);transform-origin:left center"></div>
+  <div class="a person" id="human" style="left:150px;top:760px"><div class="head" style="background:#ffb38a"></div><div class="body" style="background:#ffb38a"></div>person</div>
+  <div class="a label" id="tick" style="left:250px;top:730px;font-size:80px;color:var(--ok)">✓</div>
+  <div class="a doc" id="fin" style="left:500px;top:470px">finance<i></i><i></i><i class="s"></i></div>
+  <div class="a bubble" id="reason" style="left:330px;top:300px;font-size:28px;color:var(--no)">audience “finance” is not mapped</div>
+  <div class="a label" id="cross" style="left:900px;top:400px;font-size:120px;color:var(--no)">✕</div>
+  <div class="a person" id="admin" style="left:1660px;top:250px"><div class="head" style="background:#ffd27a"></div><div class="body" style="background:#ffd27a"></div><span style="color:#fff">admin</span></div>
+  <div class="a" id="list" style="left:1470px;top:250px;width:180px;background:#fff;border-radius:12px;padding:14px;font-weight:700;font-size:20px">allowed authors<i style="display:block;height:8px;background:#dfe6e8;margin:10px 0;border-radius:4px"></i><i style="display:block;height:8px;background:#dfe6e8;margin:10px 0;border-radius:4px;width:70%"></i></div>
+  <div class="a label" id="moon" style="left:160px;top:120px;font-size:90px">☾</div>
+  <div class="a" id="ci" style="left:300px;top:700px;width:150px;height:150px">
+    <svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="46" fill="#5b7cfa" stroke="#10232b" stroke-width="7"/><g stroke="#10232b" stroke-width="12" stroke-linecap="round"><line x1="75" y1="8" x2="75" y2="26"/><line x1="75" y1="124" x2="75" y2="142"/><line x1="8" y1="75" x2="26" y2="75"/><line x1="124" y1="75" x2="142" y2="75"/></g><circle cx="75" cy="75" r="16" fill="#fff" stroke="#10232b" stroke-width="6"/></svg>
+    <div class="label" style="color:var(--ink);font-size:26px;text-align:center">CI job</div>
+  </div>
+
+  <!-- screenshots -->
+  <div class="a shot" id="shot" style="left:210px;top:90px"><img id="shotImg" src="shots/tree.png" alt=""><div class="hl" id="hl"></div></div>
+
+  <div class="a big" id="t1" style="top:330px">Everything is written in Git.</div>
+  <div class="a big" id="t2" style="top:460px">In Confluence, people read it<br>and ask for changes.</div>
+  <div class="a label" id="t3" style="left:0;top:740px;width:1920px;text-align:center;font-size:44px;color:var(--sun)">Repo to Readers</div>
+  <div class="a cap" id="cap"></div>
+</div>
+
+<script>
+{
+// Scene lengths in seconds; capture.mjs overwrites window.DUR from the narration files.
+window.DUR = window.DUR || [22, 9, 17, 17, 14, 10, 12, 7, 8];
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const span = (u, a, b) => ease((u - a) / (b - a));      // 0 -> 1 between a and b
+const lerp = (a, b, k) => a + (b - a) * k;
+const all = [...document.querySelectorAll('.a')];
+const st = {};
+function put(id, o) { st[id] = Object.assign({ x: 0, y: 0, s: 1, r: 0, o: 1 }, o); }
+function apply() {
+  for (const e of all) {
+    const v = st[e.id];
+    if (!v || v.o <= 0.001) { e.style.opacity = 0; e.style.visibility = 'hidden'; continue; }
+    e.style.visibility = 'visible'; e.style.opacity = v.o;
+    e.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.s}) rotate(${v.r}deg)`;
+  }
+}
+const world = (k) => { put('gitIsl', { o: k, y: lerp(60, 0, k) }); put('cfIsl', { o: k, y: lerp(60, 0, k) }); put('chasm', { o: k }); };
+const lampColor = (c) => $('lamp').setAttribute('fill', c);
+const dots = (n, c) => { for (let i = 1; i <= 4; i++) $('d' + i).style.background = i <= n ? (c || 'var(--ok)') : '#cfd8db'; };
+function gateOn(k) { put('bridge', { s: 1, o: k }); $('bridge').style.transform = ''; put('gate', { o: k, y: lerp(80, 0, k) }); put('gateName', { o: k }); }
+function cap(text) { $('cap').textContent = text; put('cap', { o: text ? 1 : 0 }); }
+
+const SC = [
+  // 1 problem
+  (u, d) => {
+    const u0 = u;
+    world(span(u, 0, 1.2));
+    u = Math.max(0, u - 2); // the narration opens with a longer introduction
+    put('folder', { o: span(u, .6, 1.6) }); put('agent', { o: span(u, 1, 2), y: Math.sin(u * 6) * 4 });
+    put('prd', { o: span(u, 1.6, 2.4), y: lerp(-40, 0, span(u, 1.6, 2.4)) }); put('rfc', { o: span(u, 2.2, 3), y: lerp(-40, 0, span(u, 2.2, 3)) });
+    const r = span(u, 4, 5.5);
+    put('cfPage', { o: r }); ['pm', 'sup', 'lead'].forEach((p, i) => put(p, { o: span(u, 5 + i * .4, 5.8 + i * .4), y: lerp(30, 0, span(u, 5 + i * .4, 5.8 + i * .4)) }));
+    put('q1', { o: span(u, 9, 9.6) * (1 - span(u, 12, 12.5)), y: Math.sin(u * 4) * 6 });
+    put('chasm', { o: span(u0, 0, 1.2), s: 1 + .03 * Math.sin(u * 3) * span(u, 8, 9) * (1 - span(u, 12, 13)) });
+    // the throw
+    const th = span(u, 12.5, 14.5);
+    if (u > 12.5 && u < 15) put('thrown', { x: lerp(0, 700, th), y: -Math.sin(th * Math.PI) * 260 + th * 40, r: th * 380 });
+    const br = span(u, 14.5, 16);
+    put('shardA', { o: u > 14.5 ? 1 - span(u, 19, 20) : 0, x: -br * 50, y: br * 280, r: -br * 40 });
+    put('shardB', { o: u > 14.5 ? 1 - span(u, 19, 20) : 0, x: br * 60, y: br * 300, r: br * 50 });
+    put('chip1', { o: span(u, 15.2, 15.8), y: lerp(-40, 0, span(u, 15.2, 15.8)) }); put('chip2', { o: span(u, 16.4, 17) }); put('chip3', { o: span(u, 17.6, 18.2) });
+    cap(u < 12 ? 'Documents are written in Git. Readers are in Confluence.' : 'An agent writing to Confluence on its own: things break.');
+  },
+  // 2 app: the gate
+  (u) => {
+    world(1); put('folder', {}); put('agent', { y: Math.sin(u * 6) * 4 }); put('prd', {}); put('rfc', {}); put('cfPage', {});
+    ['pm', 'sup', 'lead'].forEach((p) => put(p, {}));
+    const k = span(u, .3, 2);
+    put('bridge', { o: k }); $('bridge').dataset.k = k;
+    put('gate', { o: span(u, 1.2, 2.6), y: lerp(120, 0, span(u, 1.2, 2.6)), s: lerp(.8, 1, span(u, 1.2, 2.6)) });
+    put('gateName', { o: span(u, 2.4, 3.2) }); put('forge', { o: span(u, 3.4, 4.2) });
+    lampColor('#cfd8db');
+    cap('Repo to Readers: a safe gate between Git and Confluence.');
+  },
+  // 3 setup as a conversation
+  (u, d) => {
+    world(1); put('folder', {}); put('agent', { y: Math.sin(u * 6) * 4 }); put('bridge', {}); put('gate', {}); put('gateName', {});
+    put('ask', { o: span(u, .4, 1) * (1 - span(u, 4.5, 5)), y: lerp(20, 0, span(u, .4, 1)) });
+    lampColor(u > 2.2 && u < 5 ? '#ffc94a' : '#cfd8db');
+    put('shelfP', { o: span(u, 3, 3.8), x: lerp(60, 0, span(u, 3, 3.8)) }); put('shelfS', { o: span(u, 3.6, 4.4), x: lerp(60, 0, span(u, 3.6, 4.4)) });
+    const a1 = span(u, 5.5, 7.5), a2 = span(u, 6.5, 8.5);
+    put('arrow1', { o: a1 > 0 ? 1 : 0, s: 1 }); $('arrow1').style.width = (780 * a1) + 'px';
+    put('arrow2', { o: a2 > 0 ? 1 : 0 }); $('arrow2').style.width = (780 * a2) + 'px';
+    put('human', { o: span(u, 9.5, 10.3), x: lerp(-60, 0, span(u, 9.5, 10.3)) });
+    put('tick', { o: span(u, 10.6, 11), s: lerp(.4, 1, span(u, 10.6, 11.2)) });
+    const pl = span(u, 12, 14);
+    put('plan', { o: span(u, 11.4, 12), x: lerp(0, -260, pl), y: lerp(0, -170, pl), s: lerp(1, .5, pl) });
+    cap(u < 5 ? '“Where may I publish?” The admin opened two shelves.' : u < 10 ? 'The agent proposes what goes where.' : 'A person approves. The scheme is saved in Git.');
+  },
+  // 4 publish
+  (u) => {
+    world(1); put('folder', {}); put('agent', { y: Math.sin(u * 6) * 4 }); put('bridge', {}); put('gate', {}); put('gateName', {});
+    put('merge', { o: span(u, .3, .8) * (1 - span(u, 3, 3.5)), s: 1 + .15 * Math.sin(Math.min(u, 2) * 8) * (1 - span(u, 1, 2)) });
+    put('rfc', {});
+    // the PRD travels into the gate, stops for the stations, then lands under the initiative page
+    const go = span(u, 2, 4), out = span(u, 10, 12.5);
+    const x = u < 10 ? lerp(0, 380, go) : lerp(380, 820, out), y = u < 10 ? lerp(0, -60, go) : lerp(-60, 150, out);
+    put('prd', { x, y, s: u < 10 ? lerp(1, .9, go) : lerp(.9, .8, out) });
+    ['st1', 'st2', 'st3', 'st4'].forEach((s, i) => put(s, { o: span(u, 4 + i * 1.3, 4.5 + i * 1.3) * (1 - span(u, 13, 13.6)), x: lerp(30, 0, span(u, 4 + i * 1.3, 4.5 + i * 1.3)) }));
+    dots(u < 4.6 ? 0 : u < 5.9 ? 1 : u < 7.2 ? 2 : u < 8.5 ? 3 : 4);
+    lampColor(u > 4 && u < 10 ? '#ffc94a' : u >= 10 ? '#2fbf71' : '#cfd8db');
+    put('initPage', { o: span(u, 9, 10) }); put('treeLine', { o: span(u, 11, 12) });
+    put('childPrd', { o: span(u, 12.2, 12.8) }); put('childRfc', { o: span(u, 12.6, 13.2) });
+    if (u > 12.3) put('prd', { o: 0 });
+    put('filed', { o: span(u, 13, 13.6), s: lerp(.6, 1, span(u, 13, 13.6)) });
+    $('ver').textContent = 'filed from commit 8b46891';
+    cap(u < 4 ? 'A change is merged. The agent hands the PRD to the gate.' : u < 10 ? 'Checked, cleaned, diagrams drawn, source stamped.' : 'Filed under its initiative, in seconds.');
+  },
+  // 5 what readers get: real pages
+  (u, d) => {
+    const imgs = [['shots/tree.png', 0, 4.6, [10, 330, 220, 110], 1.0], ['shots/diagram.png', 4.6, 8.6, [270, 120, 520, 520], 1.0], ['shots/jira.png', 8.6, 99, [60, 130, 870, 300], 1.0]];
+    const cur = imgs.find((m) => u >= m[1] && u < m[2]);
+    if ($('shotImg').getAttribute('src') !== cur[0]) $('shotImg').setAttribute('src', cur[0]);
+    const k = (u - cur[1]) / Math.min(cur[2] - cur[1], d - cur[1]);
+    const sc = 1500 / 1237;
+    put('shot', { o: span(u, 0, .6), s: lerp(.96, 1, span(u, 0, .6)) });
+    $('shotImg').style.transform = `scale(${lerp(1, 1.06, clamp(k))})`;
+    const [hx, hy, hw, hh] = cur[3];
+    const hk = span(u, cur[1] + .8, cur[1] + 1.4);
+    Object.assign($('hl').style, { left: hx * sc + 'px', top: hy * sc + 'px', width: hw * sc + 'px', height: hh * sc + 'px', opacity: hk });
+    cap(u < 4.6 ? 'The initiative, with its PRD and RFC underneath.' : u < 8.6 ? 'Mermaid from Git, drawn as a picture.' : 'The PRD names its Jira epic: the real work, live.');
+  },
+  // 6 the way back
+  (u) => {
+    world(1); put('folder', {}); put('agent', { y: Math.sin(u * 6) * 4 }); put('bridge', {}); put('gate', {}); put('gateName', {});
+    put('initPage', {}); put('treeLine', {}); put('childPrd', {}); put('childRfc', {});
+    put('reader', { o: span(u, .3, 1) }); put('comment', { o: span(u, 1, 1.6), s: lerp(.6, 1, span(u, 1, 1.6)) });
+    put('commit', { o: span(u, 3.5, 4.2), s: lerp(.6, 1, span(u, 3.5, 4.2)) });
+    const t = span(u, 4.5, 7);
+    put('prd', { x: u < 7 ? lerp(0, 820, t) : 820, y: lerp(0, 150, t), s: lerp(1, .8, t), o: u < 7 ? span(u, 4.3, 4.6) : 0 });
+    lampColor(u > 5 && u < 7 ? '#2fbf71' : '#cfd8db');
+    $('ver').textContent = u < 7 ? 'v4' : 'v5 · new commit';
+    put('childPrd', { s: u > 7 ? 1 + .08 * Math.sin((u - 7) * 10) * (1 - span(u, 7, 8)) : 1 });
+    cap(u < 3.5 ? 'A reader asks for a change, the usual way.' : 'Fixed in Git, merged, and the page follows.');
+  },
+  // 7 the gate says no
+  (u) => {
+    world(1); put('folder', {}); put('agent', { y: Math.sin(u * 6) * 4 }); put('bridge', {}); put('gate', {}); put('gateName', {});
+    put('shelfP', {}); put('shelfS', {});
+    const t = span(u, .5, 2.5), back = span(u, 3.5, 5);
+    put('fin', { x: u < 3.5 ? lerp(0, 380, t) : lerp(380, 0, back), y: u < 3.5 ? lerp(0, -60, t) : lerp(-60, 0, back), r: u > 3.5 ? -back * 20 : 0 });
+    lampColor(u > 2.5 && u < 6 ? '#e5484d' : '#cfd8db');
+    put('cross', { o: span(u, 2.6, 3) * (1 - span(u, 5.5, 6)), s: lerp(.5, 1, span(u, 2.6, 3)) });
+    put('reason', { o: span(u, 4.2, 4.8) });
+    put('admin', { o: span(u, 6.5, 7.2) }); put('list', { o: span(u, 7, 7.7), x: lerp(40, 0, span(u, 7, 7.7)) });
+    cap(u < 6.5 ? 'A shelf the admin never opened: turned away, with the reason.' : 'Only approved authors. Every decision logged.');
+  },
+  // 8 CI at night
+  (u) => {
+    world(1); put('folder', {}); put('bridge', {}); put('gate', {}); put('gateName', {}); put('initPage', {}); put('treeLine', {}); put('childPrd', {}); put('childRfc', {});
+    document.body.style.background = `color-mix(in srgb, #07222b ${span(u, 0, 1) * 100}%, var(--sky))`;
+    put('moon', { o: span(u, .3, 1) });
+    put('ci', { o: span(u, .5, 1.2), y: Math.sin(u * 5) * 4 });
+    const t = span(u, 1.5, 4.5);
+    put('rfc', { x: lerp(0, 760, t), y: lerp(0, 230, t), s: lerp(1, .8, t), o: u < 4.5 ? 1 : 0 });
+    lampColor(u > 2.5 && u < 4.5 ? '#2fbf71' : '#cfd8db');
+    cap('No person needed: CI sends changes after every merge, through the same gate.');
+  },
+  // 9 close
+  (u) => {
+    document.body.style.background = 'var(--sky)';
+    put('t1', { o: span(u, .3, 1.2), y: lerp(30, 0, span(u, .3, 1.2)) });
+    put('t2', { o: span(u, 2.2, 3.2), y: lerp(30, 0, span(u, 2.2, 3.2)) });
+    put('t3', { o: span(u, 4.2, 5) });
+    cap('');
+  },
+];
+
+window.render = (t) => {
+  for (const k in st) delete st[k];
+  document.body.style.background = 'var(--sky)';
+  let a = 0;
+  for (let i = 0; i < SC.length; i++) {
+    const d = window.DUR[i];
+    if (t < a + d || i === SC.length - 1) { SC[i](t - a, d); break; }
+    a += d;
+  }
+  apply();
+};
+window.TOTAL = () => window.DUR.reduce((x, y) => x + y, 0);
+// live preview when opened directly: #N starts at scene N
+if (!window.CAPTURE) {
+  const n = parseInt(location.hash.slice(1) || '1', 10) - 1;
+  const t0 = performance.now() - window.DUR.slice(0, n).reduce((x, y) => x + y, 0) * 1000;
+  const loop = () => { window.render((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
