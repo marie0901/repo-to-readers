@@ -116,6 +116,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--sky);font-
   <div class="a big" id="t1" style="top:330px">Everything is written in Git.</div>
   <div class="a big" id="t2" style="top:460px">In Confluence, people read it<br>and ask for changes.</div>
   <div class="a label" id="t3" style="left:0;top:740px;width:1920px;text-align:center;font-size:44px;color:var(--sun)">Repo to Readers</div>
+  <div class="a big" id="intro" style="top:120px;font-size:96px">Repo to Readers</div>
+  <div class="a label" id="intro2" style="left:0;top:250px;width:1920px;text-align:center;font-size:40px;color:var(--sun)">Example: a flower delivery company</div>
   <div class="a cap" id="cap"></div>
 </div>
 
@@ -145,12 +147,15 @@ const dots = (n, c) => { for (let i = 1; i <= 4; i++) $('d' + i).style.backgroun
 function gateOn(k) { put('bridge', { s: 1, o: k }); $('bridge').style.transform = ''; put('gate', { o: k, y: lerp(80, 0, k) }); put('gateName', { o: k }); }
 function cap(text) { $('cap').textContent = text; put('cap', { o: text ? 1 : 0 }); }
 
+const SHIFT1 = window.SHIFT1 || 6;
 const SC = [
   // 1 problem
   (u, d) => {
     const u0 = u;
     world(span(u, 0, 1.2));
-    u = Math.max(0, u - 2); // the narration opens with a longer introduction
+    put('intro', { o: span(u0, .2, 1) * (1 - span(u0, SHIFT1 + 1, SHIFT1 + 1.8)) });
+    put('intro2', { o: span(u0, 3.8, 4.6) * (1 - span(u0, SHIFT1 + 1, SHIFT1 + 1.8)) });
+    u = Math.max(0, u - SHIFT1); // the narration opens with an introduction
     put('folder', { o: span(u, .6, 1.6) }); put('agent', { o: span(u, 1, 2), y: Math.sin(u * 6) * 4 });
     put('prd', { o: span(u, 1.6, 2.4), y: lerp(-40, 0, span(u, 1.6, 2.4)) }); put('rfc', { o: span(u, 2.2, 3), y: lerp(-40, 0, span(u, 2.2, 3)) });
     const r = span(u, 4, 5.5);
@@ -164,7 +169,7 @@ const SC = [
     put('shardA', { o: u > 14.5 ? 1 - span(u, 19, 20) : 0, x: -br * 50, y: br * 280, r: -br * 40 });
     put('shardB', { o: u > 14.5 ? 1 - span(u, 19, 20) : 0, x: br * 60, y: br * 300, r: br * 50 });
     put('chip1', { o: span(u, 15.2, 15.8), y: lerp(-40, 0, span(u, 15.2, 15.8)) }); put('chip2', { o: span(u, 16.4, 17) }); put('chip3', { o: span(u, 17.6, 18.2) });
-    cap(u < 12 ? 'Documents are written in Git. Readers are in Confluence.' : 'An agent writing to Confluence on its own: things break.');
+    cap(u0 < 7.7 ? '' : u < 12 ? 'Documents are written in Git. Readers are in Confluence.' : 'An agent writing to Confluence on its own: things break.');
   },
   // 2 app: the gate
   (u) => {

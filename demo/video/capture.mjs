@@ -3,7 +3,7 @@
 // Scene lengths = narration length (audio/NN.wav) + a pause. Output: demo/video/repo-to-readers.mp4
 // (or preview.mp4 when a time range is given). Needs Google Chrome, ffmpeg and ffprobe; no npm packages.
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -19,6 +19,7 @@ const total = DUR.reduce((a, b) => a + b, 0);
 const to = Math.min(Number(process.argv[4] || total), total);
 const preview = process.argv[3] !== undefined;
 const out = path.join(here, preview ? 'preview.mp4' : 'repo-to-readers.mp4');
+const tmpOut = out.replace(/\.mp4$/, '.part.mp4'); // written aside, renamed at the end, so an open player never sees a half-written file
 console.log('scenes', DUR.join(' '), 'total', total.toFixed(1));
 
 const work = mkdtempSync(path.join(tmpdir(), 'r2r-'));
@@ -54,7 +55,7 @@ await send('Runtime.evaluate', { expression: 'document.fonts.ready.then(()=>Prom
 
 const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
   '-ss', String(from), '-t', String(to - from), '-i', track,
-  '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', tmpOut], { stdio: ['pipe', 'inherit', 'inherit'] });
 const frames = Math.round((to - from) * fps);
 for (let f = 0; f < frames; f++) {
   const t = from + f / fps;
@@ -66,6 +67,7 @@ for (let f = 0; f < frames; f++) {
 }
 ff.stdin.end();
 await new Promise((r) => ff.on('close', r));
+renameSync(tmpOut, out);
 ws.close(); chrome.kill(); await new Promise((r) => chrome.on('exit', r));
 rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 console.log('wrote', out);
