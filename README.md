@@ -14,7 +14,7 @@ The app offers its own tools through the Atlassian MCP server (`rovo:mcp` module
 
 An open skill file, [`skill/repo-to-readers/SKILL.md`](skill/repo-to-readers/SKILL.md), teaches a coding agent to set up a repository as a conversation: it reads the repository, proposes which document goes where, a person approves, and the scheme is saved in the repository.
 
-Video (2 min): https://youtu.be/KXuZ5WglXjc
+Video (2 min): https://youtu.be/jBqylK1zKBI
 
 ## Install
 
